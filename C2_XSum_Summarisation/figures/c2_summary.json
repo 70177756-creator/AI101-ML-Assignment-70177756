@@ -1,0 +1,67 @@
+{
+  "doc_len_mean": 379.0844,
+  "doc_len_median": 302.0,
+  "doc_len_p95": 936.0,
+  "sum_len_mean": 21.74595,
+  "sum_len_median": 22.0,
+  "sum_len_p95": 30.0,
+  "comp_ratio": 18.260813027131636,
+  "novel_bigrams_pct": 83.09622618613265,
+  "t1_time_s": 1135.003475189209,
+  "t2_time_s": 577.7779698371887,
+  "results": [
+    {
+      "Model": "Lead-1 Baseline",
+      "ROUGE-1": 16.76251490128788,
+      "ROUGE-2": 1.6163985500914173,
+      "ROUGE-L": 12.358031292037472,
+      "Avg Len": 21.104
+    },
+    {
+      "Model": "Model 1: GRU+Attention",
+      "ROUGE-1": 14.71762087301102,
+      "ROUGE-2": 2.0311408701817535,
+      "ROUGE-L": 12.405746378089093,
+      "Avg Len": 16.824
+    },
+    {
+      "Model": "Model 2: t5-small (fine-tuned)",
+      "ROUGE-1": 24.495968955082578,
+      "ROUGE-2": 5.413991680518782,
+      "ROUGE-L": 18.711377291509752,
+      "Avg Len": 17.46
+    }
+  ],
+  "examples": [
+    {
+      "article": "Sarah Johnson was one of 21 women heading to Liverpool when their minibus was hit by a lorry on the M62.\nHer friend Bethany Jones, 18, was killed while Ms Johnson and several other",
+      "ref": "A woman who was seriously hurt in a fatal hen party motorway crash is now helping other major trauma victims rebuild their lives.",
+      "m1": "a man has been charged with a <unk> to <unk> a <unk> in the <unk> <unk> .",
+      "m2": "A woman has been jailed for causing her death by a lorry crash in Liverpool."
+    },
+    {
+      "article": "A total of 1,400 tickets have sold out for the opening weekend at Bramall Hall in Stockport, Greater Manchester after renovation work began in 2014.\nStained glass windows and ceili",
+      "ref": "A Tudor manor house has reopened following a \u00a32.2m makeover.",
+      "m1": "<unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> .",
+      "m2": "A total of 1,400 tickets have sold out for the opening weekend of the town's estate."
+    },
+    {
+      "article": "Two-year-old Lane Thomas Graves had been playing in the sand near the resort's Seven Seas Lagoon when he was dragged underwater by the creature.\nHis parents and older sister had be",
+      "ref": "Walt Disney World has unveiled a lighthouse memorial for a young boy who was killed by an alligator while on holiday at the Florida theme park.",
+      "m1": "a man has been charged with a <unk> to <unk> <unk> <unk> <unk> <unk> .",
+      "m2": "A young boy was killed in a sandcastle in the Florida state of Florida."
+    },
+    {
+      "article": "Michelle O'Neill hosted a departmental breakfast at the Balmoral Show on Thursday morning.\nIn attendance was the Chinese consul general Madam Wang Shuying.\nChinese inspectors visit",
+      "ref": "The agriculture minister is to return to China next month as attempts to access markets there continue.",
+      "m1": "a man has been charged with a <unk> to <unk> a <unk> in the <unk> <unk> .",
+      "m2": "Northern Ireland is hoping to sell beef and chicken into the United States."
+    },
+    {
+      "article": "Allsop, 25, made his Premier League debut in November 2015 and has spent time on loan at Coventry and Wycombe.\nCooke, 20, won the European Championship with England Under-17s in 20",
+      "ref": "Blackpool have signed Bournemouth goalkeeper Ryan Allsop and midfielder Callum Cooke from Middlesbrough on season-long loans.",
+      "m1": "<unk> <unk> has been released in the <unk> <unk> .",
+      "m2": "League One Blackpool have signed nine players this summer."
+    }
+  ]
+}
