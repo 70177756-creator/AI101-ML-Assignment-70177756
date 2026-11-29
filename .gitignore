@@ -1,5 +1,4 @@
 # Datasets and large model files (> 50 MB)
-data/
 **/data/*
 !**/data/README.md
 *.csv
