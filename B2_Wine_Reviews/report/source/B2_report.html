@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task B2: Predicting Wine Critic Scores from Tasting Notes and Metadata</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.3pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.2px solid #222;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .uni-line {
+    font-size: 8pt;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 2px 0 3px 0;
+  }
+  .meta {
+    font-size: 8.5pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 6px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: bold;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+  ul, ol {
+    margin: 2px 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+  }
+  th, td {
+    border-top: 0.7px solid #333;
+    border-bottom: 0.7px solid #333;
+    padding: 2px 3.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-top: 1.2px solid #111;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  tr:last-child td {
+    border-bottom: 1.2px solid #111;
+  }
+  .figure {
+    text-align: center;
+    margin: 4px 0 5px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 48mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-caption {
+    font-size: 8pt;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .refs {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .refs p {
+    margin-bottom: 2px;
+    padding-left: 14px;
+    text-indent: -14px;
+  }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="uni-line">The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence</div>
+  <div class="title">Task B2: Predicting Wine Critic Scores from Tasting Notes and Metadata</div>
+  <div class="meta">Muhammad Saim &nbsp;|&nbsp; Roll No. 70177756 &nbsp;|&nbsp; Section A</div>
+  <div class="meta">Repository: https://github.com/70177756-creator/AI101-ML-Assignment-70177756 &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+</div>
+<div class="two-col">
+
+<h2>1. Introduction</h2>
+<p>Predicting wine critic scores from tasting notes and bottle metadata quantifies how strongly review language and price explain quality ratings. After removing 9,987 exact duplicate reviews before splitting, we compared a mean baseline, Ridge regression, SGDRegressor, and LightGBM across 119,984 WineEnthusiast reviews. <b>Ridge regression</b> on combined features achieved the best test RMSE of <b>1.4740 points</b> (MAE = 1.1561, <i>R</i><sup>2</sup> = 0.7707).</p>
+
+<h2>2. Problem Statement</h2>
+<p>Given a wine's tasting note (<code>description</code>), numeric <code>price</code>, and categorical metadata (<code>country</code>, <code>province</code>, <code>variety</code>, <code>winery</code>, <code>taster_name</code>), learn <i>f</i> : <b>x</b> &rarr; <i>y</i> &isin; [80, 100] predicting critic <code>points</code>, evaluated by <b>MAE</b>, <b>RMSE</b>, and <b><i>R</i><sup>2</sup></b>. Exact duplicate reviews must be removed prior to splitting to prevent test-to-train leakage.</p>
+
+<h2>3. Dataset Used</h2>
+<p>We use the <b>WineEnthusiast Wine Reviews</b> dataset from Kaggle (<code>winemag-data-130k-v2.csv</code>) [1] containing 129,971 raw rows. De-duplicating exact rows and duplicate <code>(description, points, price, winery)</code> tuples removes <b>9,987</b> duplicates, leaving <b>119,984</b> unique reviews. We engineered <code>log(price)</code> (median-imputed inside the pipeline), <code>missing_price</code>, and <code>desc_words</code>.</p>
+
+<h2>4. Dataset Statistics</h2>
+<div class="table-caption">Table 1: Dataset statistics (Task B2).</div>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Samples (raw / de-duplicated)</td><td>129,971 / 119,984 (9,987 dups removed)</td></tr>
+  <tr><td>Features (num / cat / text)</td><td>3 / 5 / 1 (TF-IDF on description)</td></tr>
+  <tr><td>Target range (points)</td><td>80 – 100 (mean 88.45, r with log_price = 0.618)</td></tr>
+  <tr><td>Train / Val / Test (80/10/10)</td><td>95,987 / 11,998 / 11,999</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/B2_Wine_Reviews/figures/b2_eda.png" alt="B2 EDA">
+  <div class="fig-caption">Figure 1: Points distribution, log(price) distribution, top-10 countries, and description length vs. points.</div>
+</div>
+
+<h2>5. Methodology</h2>
+<h3>5.1 Learning Setting</h3>
+<p>Supervised regression comparing a Mean Baseline, Ridge Regression, SGDRegressor, and LightGBM inside a <code>ColumnTransformer</code> [2] with <code>SimpleImputer(median)</code> + <code>StandardScaler</code>, <code>OneHotEncoder(max_categories=40)</code>, and <code>TfidfVectorizer(max_features=10000, ngram_range=(1,2))</code>.</p>
+<h3>5.2 Data Split Approach</h3>
+<p>After de-duplication, we used an 80/10/10 train/val/test split (<code>random_state=42</code>). All preprocessors were fitted on the 95,987 training reviews only; Ridge &alpha; was tuned on validation; the test set was evaluated once.</p>
+<h3>5.3 Parameter Settings</h3>
+<div class="table-caption">Table 2: Model configurations.</div>
+<table>
+  <tr><th>Model</th><th>Search Space / Settings</th><th>Selected</th></tr>
+  <tr><td>Mean Baseline</td><td>DummyRegressor(strategy="mean")</td><td>default</td></tr>
+  <tr><td>Ridge Regression</td><td>&alpha; &isin; {0.5, 1.0, 3.0, 10.0}</td><td>&alpha; = 3.0</td></tr>
+  <tr><td>SGDRegressor</td><td>&alpha; = 1e-5, max_iter = 1000</td><td>default</td></tr>
+  <tr><td>LightGBM</td><td>n = 150, lr = 0.1, leaves = 31</td><td>default</td></tr>
+</table>
+
+<h2>6. Results and Analysis</h2>
+<h3>6.1 Results &amp; Ablation</h3>
+<div class="table-caption">Table 3: Test-set results and Ridge ablation study (n = 11,999).</div>
+<table>
+  <tr><th>Model / Feature Set</th><th>MAE</th><th>RMSE</th><th><i>R</i><sup>2</sup></th></tr>
+  <tr><td>Mean Baseline</td><td>2.5227</td><td>3.0784</td><td>0.0000</td></tr>
+  <tr><td>SGDRegressor (Combined)</td><td>1.2305</td><td>1.5727</td><td>0.7390</td></tr>
+  <tr><td>LightGBM (Combined)</td><td>1.2127</td><td>1.5447</td><td>0.7482</td></tr>
+  <tr><td><b>Ridge (Combined, &alpha;=3.0)</b></td><td><b>1.1561</b></td><td><b>1.4740</b></td><td><b>0.7707</b></td></tr>
+  <tr><td>Ablation: Metadata only</td><td>1.6613</td><td>2.0856</td><td>0.5410</td></tr>
+  <tr><td>Ablation: Text only</td><td>1.3261</td><td>1.6835</td><td>0.7009</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/B2_Wine_Reviews/figures/b2_results.png" alt="B2 Results">
+  <div class="fig-caption">Figure 2: Residual plot (left) and MAE by points band (right) for Ridge (&alpha; = 3.0).</div>
+</div>
+
+<h3>6.2 Analysis</h3>
+<p><b>What tasting notes add:</b> Metadata alone achieves <i>R</i><sup>2</sup> = 0.5410 (RMSE 2.0856). Adding tasting-note TF-IDF boosts <i>R</i><sup>2</sup> to <b>0.7707</b> (+0.2297), cutting RMSE by 29.3%.</p>
+<p><b>Ridge word weights:</b> Top positive words are <i>beautiful</i> (+6.17), <i>gorgeous</i> (+5.98), <i>delicious</i> (+5.64), <i>complex</i> (+5.28), and <i>superb</i> (+5.24); top negative words are <i>lacks</i> (&minus;5.75), <i>odd</i> (&minus;5.26), <i>sour</i> (&minus;4.83), <i>thin</i> (&minus;4.44), and <i>strange</i> (&minus;4.33).</p>
+<p><b>Extremes &amp; de-duplication:</b> MAE is lowest in the dense 85–89 band (1.02) and worst at 95–100 (1.96) and 80–84 (1.48) due to <i>regression to the mean</i>: squared-error models pull predictions toward the 88.45 average when rare extreme samples share words with mid-tier wines. Without de-duplicating 9,987 rows, ~1,000 test reviews would appear verbatim in training, artificially inflating <i>R</i><sup>2</sup> and lowering test RMSE.</p>
+
+<h2>7. Conclusion</h2>
+<p>De-duplication prevented leakage across 119,984 wine reviews, and Ridge regression combining TF-IDF with <code>log(price)</code> and origin achieved 1.4740 RMSE (<i>R</i><sup>2</sup> = 0.7707). Future work could fine-tune a pretrained language model with Huber loss to improve extreme-score predictions.</p>
+
+<h2>AI Use Disclosure</h2>
+<p>I used an AI coding assistant for structuring the ColumnTransformer pipeline, plotting code, and drafting report text. The following parts were substantially assisted by AI: notebook cells in <code>B2_notebook.ipynb</code> and report formatting. I verified all content by executing the notebook top-to-bottom and checking every metric against the outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] Z. Thoutt, "Wine Reviews (WineEnthusiast)," Kaggle, 2017. https://www.kaggle.com/datasets/zynicide/wine-reviews</p>
+<p>[2] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <i>JMLR</i>, vol. 12, pp. 2825–2830, 2011.</p>
+</div>
+
+</div>
+</body>
+</html>
