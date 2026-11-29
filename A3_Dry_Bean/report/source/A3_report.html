@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task A3: Dry Bean Variety Recognition from Shape Features</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.3pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.2px solid #222;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .uni-line {
+    font-size: 8pt;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 2px 0 3px 0;
+  }
+  .meta {
+    font-size: 8.5pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 6px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: bold;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+  ul, ol {
+    margin: 2px 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+  }
+  th, td {
+    border-top: 0.7px solid #333;
+    border-bottom: 0.7px solid #333;
+    padding: 2px 3.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-top: 1.2px solid #111;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  tr:last-child td {
+    border-bottom: 1.2px solid #111;
+  }
+  .figure {
+    text-align: center;
+    margin: 4px 0 5px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 48mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-caption {
+    font-size: 8pt;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .refs {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .refs p {
+    margin-bottom: 2px;
+    padding-left: 14px;
+    text-indent: -14px;
+  }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="uni-line">The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence</div>
+  <div class="title">Task A3: Dry Bean Variety Recognition from Shape Features</div>
+  <div class="meta">Muhammad Saim &nbsp;|&nbsp; Roll No. 70177756 &nbsp;|&nbsp; Section A</div>
+  <div class="meta">Repository: https://github.com/70177756-creator/AI101-ML-Assignment-70177756 &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+</div>
+<div class="two-col">
+
+<h2>1. Introduction</h2>
+<p>Automated seed sorting requires classifying dry-bean grains into registered varieties from computer-vision shape measurements. We trained and compared four multi-class classifiers (with and without class weighting) and a PCA dimensionality study on 13,611 dry-bean samples. <b>SVM (RBF)</b> achieved the highest test macro-F1 of <b>0.9366</b> (accuracy 92.65%), and just <b>8 PCA components</b> retained 100% of this macro-F1.</p>
+
+<h2>2. Problem Statement</h2>
+<p>Given <b>x</b> &isin; &Ropf;<sup>16</sup> geometric shape features, learn <i>f</i> : <b>x</b> &rarr; <i>y</i> &isin; {Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira}. Because classes are imbalanced (Dermason 3,546 vs. Bombay 522), <b>macro-F1</b> is the primary metric alongside accuracy and weighted-F1.</p>
+
+<h2>3. Dataset Used</h2>
+<p>We use the <b>Dry Bean Dataset</b> (UCI ML Repository ID 602 / Kaggle mirror) [1], containing 13,611 grains with 16 numeric features (12 dimensional + 4 shape factors) and 7 classes. There are 0 missing values; all 13,611 samples were retained.</p>
+
+<h2>4. Dataset Statistics</h2>
+<div class="table-caption">Table 1: Dataset statistics (Task A3).</div>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Samples (after cleaning)</td><td>13,611 (0 missing)</td></tr>
+  <tr><td>Features (numeric / cat / text)</td><td>16 / 0 / 0</td></tr>
+  <tr><td>Classes (7 imbalanced)</td><td>Dermason (3,546), Sira (2,636), Seker (2,027), Horoz (1,928), Cali (1,630), Barbunya (1,322), Bombay (522)</td></tr>
+  <tr><td>Train / Val / Test (70/15/15)</td><td>9,527 / 2,042 / 2,042</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/A3_Dry_Bean/figures/a3_eda.png" alt="A3 EDA">
+  <div class="fig-caption">Figure 1: Class counts, 2-D PCA projection, and 16&times;16 feature correlation matrix.</div>
+</div>
+
+<h2>5. Methodology</h2>
+<h3>5.1 Learning Setting</h3>
+<p>Supervised 7-class classification comparing Multinomial Logistic Regression, SVM (RBF), Random Forest, and MLP [2], with <code>StandardScaler</code> fitted on the training set only.</p>
+<h3>5.2 Data Split Approach</h3>
+<p>Stratified 70/15/15 train/validation/test split (<code>random_state=42</code>). Hyperparameters and class-weighting (<code>None</code> vs. <code>'balanced'</code>) were tuned on the validation set; the test set was evaluated once.</p>
+<h3>5.3 Parameter Settings</h3>
+<div class="table-caption">Table 2: Hyperparameter search space and selected values.</div>
+<table>
+  <tr><th>Model</th><th>Search Space</th><th>Selected</th></tr>
+  <tr><td>LogReg (None/Bal)</td><td>C &isin; {0.1, 1, 10, 50}, cw &isin; {None, bal}</td><td>C = 50.0</td></tr>
+  <tr><td>SVM-RBF (None/Bal)</td><td>C &isin; {1, 10, 50}, &gamma; &isin; {scale, 0.05}</td><td>C = 50, &gamma; = scale (None)</td></tr>
+  <tr><td>Random Forest</td><td>n_est &isin; {150, 300}, depth &isin; {None, 15}</td><td>n = 150, depth = None</td></tr>
+  <tr><td>MLP</td><td>(128, 64), early_stopping, &alpha; &isin; {1e-4, 1e-3, 1e-2}</td><td>&alpha; = 0.0001</td></tr>
+</table>
+
+<h2>6. Results and Analysis</h2>
+<h3>6.1 Results</h3>
+<div class="table-caption">Table 3: Test-set results (n = 2,042). Best value in bold.</div>
+<table>
+  <tr><th>Model</th><th>Accuracy</th><th>Macro-F1</th><th>Weighted-F1</th></tr>
+  <tr><td>LogReg (None)</td><td>0.9197</td><td>0.9314</td><td>0.9200</td></tr>
+  <tr><td>LogReg (Balanced)</td><td>0.9123</td><td>0.9267</td><td>0.9127</td></tr>
+  <tr><td><b>SVM-RBF (None)</b></td><td><b>0.9265</b></td><td><b>0.9366</b></td><td><b>0.9265</b></td></tr>
+  <tr><td>SVM-RBF (Balanced)</td><td>0.9236</td><td>0.9353</td><td>0.9238</td></tr>
+  <tr><td>Random Forest</td><td>0.9212</td><td>0.9328</td><td>0.9211</td></tr>
+  <tr><td>MLP</td><td>0.9221</td><td>0.9338</td><td>0.9221</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/A3_Dry_Bean/figures/a3_results.png" alt="A3 Results">
+  <div class="fig-caption">Figure 2: 7&times;7 confusion matrix (left) and Macro-F1 vs. PCA components k (right) for SVM-RBF.</div>
+</div>
+
+<h3>6.2 Analysis</h3>
+<p><b>Confused varieties:</b> As shown in Figure 2 (left), the largest confusion is between <b>Sira</b> and <b>Dermason</b> (and to a lesser extent Barbunya vs. Cali), because Sira and Dermason overlap heavily in area, perimeter, and axis-length distributions, whereas Bombay is much larger and separated with near-100% F1.</p>
+<p><b>Effect of class weighting:</b> Using <code>class_weight='balanced'</code> slightly lowered both macro-F1 (0.9314 &rarr; 0.9267 for LogReg; 0.9366 &rarr; 0.9353 for SVM-RBF) and accuracy (0.9265 &rarr; 0.9236 for SVM-RBF), because the smallest class (Bombay) is already linearly separable while up-weighting medium classes increases boundary overlap.</p>
+<p><b>PCA dimensionality:</b> With <i>k</i> = 2, 4, 8, 16 PCA components, SVM-RBF achieved macro-F1 of 0.8763, 0.9018, <b>0.9366</b>, and 0.9366. Thus <b><i>k</i> = 8 components</b> already retain 100% (&ge; 98%) of the best macro-F1, confirming high redundancy among the 16 shape features.</p>
+
+<h2>7. Conclusion</h2>
+<p>Tuned SVM (RBF) achieved 0.9366 macro-F1 on the Dry Bean dataset, with 8 PCA components capturing all discriminative variance. Class weighting was unnecessary because the rarest class (Bombay) is already distinct, while Sira–Dermason overlap remains the main error source.</p>
+
+<h2>AI Use Disclosure</h2>
+<p>I used an AI coding assistant for structuring the scikit-learn evaluation scripts, plotting code, and drafting report text. The following parts were substantially assisted by AI: notebook cells in <code>A3_notebook.ipynb</code> and report formatting. I verified all content by executing the notebook top-to-bottom and checking every metric against the outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] M. Koklu and I. A. Ozkan, "Multiclass classification of dry beans using computer vision and machine learning techniques," <i>Comput. Electron. Agric.</i>, vol. 174, 105507, 2020.</p>
+<p>[2] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <i>JMLR</i>, vol. 12, pp. 2825–2830, 2011.</p>
+</div>
+
+</div>
+</body>
+</html>
