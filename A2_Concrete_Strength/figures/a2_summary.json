@@ -1,0 +1,101 @@
+{
+  "n_samples": 1030,
+  "n_features_raw": 8,
+  "n_features_eng": 10,
+  "target_min": 2.33,
+  "target_max": 82.6,
+  "target_mean": 35.817961165048544,
+  "target_std": 16.705741961912512,
+  "age_skew": 3.26917740063459,
+  "train_size": 824,
+  "test_size": 206,
+  "res_raw": [
+    {
+      "Features": "Raw (8)",
+      "Model": "Linear Regression",
+      "Params": "default",
+      "CV RMSE": "10.63 +/- 0.48",
+      "Test MAE": 7.7455592439214325,
+      "Test RMSE": 9.796475901624358,
+      "Test R2": 0.627553179231485
+    },
+    {
+      "Features": "Raw (8)",
+      "Model": "Poly + Ridge",
+      "Params": "{'poly__degree': 3, 'reg__alpha': 1.0}",
+      "CV RMSE": "6.22 +/- 0.51",
+      "Test MAE": 4.929739305623001,
+      "Test RMSE": 7.093473525894831,
+      "Test R2": 0.8047268972761186
+    },
+    {
+      "Features": "Raw (8)",
+      "Model": "Gradient Boosting",
+      "Params": "{'reg__learning_rate': 0.1, 'reg__max_depth': 4, 'reg__n_estimators': 300}",
+      "CV RMSE": "4.83 +/- 0.53",
+      "Test MAE": 2.9099777168697845,
+      "Test RMSE": 4.43527530880167,
+      "Test R2": 0.923657621248988
+    },
+    {
+      "Features": "Raw (8)",
+      "Model": "MLPRegressor",
+      "Params": "{'reg__alpha': 0.1}",
+      "CV RMSE": "9.78 +/- 4.91",
+      "Test MAE": 4.559366843601206,
+      "Test RMSE": 5.755767163007287,
+      "Test R2": 0.8714325717227582
+    }
+  ],
+  "res_eng": [
+    {
+      "Features": "Engineered (10)",
+      "Model": "Linear Regression",
+      "Params": "default",
+      "CV RMSE": "7.06 +/- 0.53",
+      "Test MAE": 5.294918571878292,
+      "Test RMSE": 6.562270952209026,
+      "Test R2": 0.832878302276125
+    },
+    {
+      "Features": "Engineered (10)",
+      "Model": "Poly + Ridge",
+      "Params": "{'poly__degree': 3, 'reg__alpha': 10.0}",
+      "CV RMSE": "4.86 +/- 0.52",
+      "Test MAE": 4.074501198612351,
+      "Test RMSE": 5.77617757716683,
+      "Test R2": 0.8705191341062676
+    },
+    {
+      "Features": "Engineered (10)",
+      "Model": "Gradient Boosting",
+      "Params": "{'reg__learning_rate': 0.1, 'reg__max_depth': 4, 'reg__n_estimators': 300}",
+      "CV RMSE": "4.78 +/- 0.38",
+      "Test MAE": 2.818110859113048,
+      "Test RMSE": 4.250759417274434,
+      "Test R2": 0.929877470511293
+    },
+    {
+      "Features": "Engineered (10)",
+      "Model": "MLPRegressor",
+      "Params": "{'reg__alpha': 0.001}",
+      "CV RMSE": "5.54 +/- 0.80",
+      "Test MAE": 3.9350663811233235,
+      "Test RMSE": 5.427280056097124,
+      "Test R2": 0.8856887464431211
+    }
+  ],
+  "best_model": "Gradient Boosting",
+  "feature_importances": {
+    "water_cement": 0.3345619019191495,
+    "age": 0.21840627434523122,
+    "log_age": 0.1627366955932807,
+    "slag": 0.09291467917924622,
+    "superplasticizer": 0.04720970570930891,
+    "cement": 0.04385301059243642,
+    "water": 0.03833885373594284,
+    "fine_agg": 0.03499940851138901,
+    "coarse_agg": 0.01911847994634023,
+    "fly_ash": 0.007860990467674875
+  }
+}
