@@ -1,0 +1,81 @@
+{
+  "n_samples": 13611,
+  "n_features": 16,
+  "n_classes": 7,
+  "class_counts": {
+    "DERMASON": 3546,
+    "SIRA": 2636,
+    "SEKER": 2027,
+    "HOROZ": 1928,
+    "CALI": 1630,
+    "BARBUNYA": 1322,
+    "BOMBAY": 522
+  },
+  "train_size": 9527,
+  "val_size": 2042,
+  "test_size": 2042,
+  "top5_features": [
+    "Area",
+    "ConvexArea",
+    "EquivDiameter",
+    "Perimeter",
+    "MinorAxisLength"
+  ],
+  "results": [
+    {
+      "Model": "LogReg (None)",
+      "Selected": "C=50.0",
+      "Accuracy": 0.9196865817825661,
+      "Macro-F1": 0.931441904248923,
+      "Weighted-F1": 0.9199549153059523
+    },
+    {
+      "Model": "LogReg (Balanced)",
+      "Selected": "C=50.0, balanced",
+      "Accuracy": 0.9123408423114594,
+      "Macro-F1": 0.9266980356294621,
+      "Weighted-F1": 0.9127395162281403
+    },
+    {
+      "Model": "SVM-RBF (None)",
+      "Selected": "C=50.0, gamma=scale",
+      "Accuracy": 0.9265426052889324,
+      "Macro-F1": 0.9365997667575944,
+      "Weighted-F1": 0.9265375177267164
+    },
+    {
+      "Model": "SVM-RBF (Balanced)",
+      "Selected": "C=10.0, gamma=scale, balanced",
+      "Accuracy": 0.9236043095004897,
+      "Macro-F1": 0.9353154636948006,
+      "Weighted-F1": 0.923801351368887
+    },
+    {
+      "Model": "Random Forest",
+      "Selected": "n=150, d=None",
+      "Accuracy": 0.9211557296767875,
+      "Macro-F1": 0.9327939382323281,
+      "Weighted-F1": 0.9211065399955204
+    },
+    {
+      "Model": "MLP",
+      "Selected": "alpha=0.0001",
+      "Accuracy": 0.9221351616062684,
+      "Macro-F1": 0.933794592194986,
+      "Weighted-F1": 0.922086104087098
+    }
+  ],
+  "best_model": "SVM-RBF (None)",
+  "pca_k": [
+    2,
+    4,
+    8,
+    16
+  ],
+  "pca_macro_f1": [
+    0.8763045808192127,
+    0.9017930313524264,
+    0.9365997667575944,
+    0.9365997667575944
+  ]
+}
