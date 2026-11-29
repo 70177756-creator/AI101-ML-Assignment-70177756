@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task C3: Image Captioning with a CNN Encoder and an LSTM Decoder</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.3pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.2px solid #222;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .uni-line {
+    font-size: 8pt;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 2px 0 3px 0;
+  }
+  .meta {
+    font-size: 8.5pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 6px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: bold;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+  ul, ol {
+    margin: 2px 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+  }
+  th, td {
+    border-top: 0.7px solid #333;
+    border-bottom: 0.7px solid #333;
+    padding: 2px 3.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-top: 1.2px solid #111;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  tr:last-child td {
+    border-bottom: 1.2px solid #111;
+  }
+  .figure {
+    text-align: center;
+    margin: 4px 0 5px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 48mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-caption {
+    font-size: 8pt;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .refs {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .refs p {
+    margin-bottom: 2px;
+    padding-left: 14px;
+    text-indent: -14px;
+  }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="uni-line">The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence</div>
+  <div class="title">Task C3: Image Captioning with a CNN Encoder and an LSTM Decoder</div>
+  <div class="meta">Muhammad Saim &nbsp;|&nbsp; Roll No. 70177756 &nbsp;|&nbsp; Section A</div>
+  <div class="meta">Repository: https://github.com/70177756-creator/AI101-ML-Assignment-70177756 &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+</div>
+<div class="two-col">
+
+<h2>1. Introduction</h2>
+<p>Image captioning bridges computer vision and natural language generation by translating visual scenes into grammatical descriptions. We trained an LSTM "merge" decoder on frozen ImageNet CNN features across 8,091 Flickr8k images (split strictly by image) and compared <b>EfficientNet-B0</b> vs. <b>MobileNetV3-Large</b> under greedy and beam search decoding. <b>EfficientNet-B0 + LSTM (Beam k=5)</b> achieved the highest corpus BLEU-4 of <b>0.1970</b> (BLEU-1 = 0.6133).</p>
+
+<h2>2. Problem Statement</h2>
+<p>Given an RGB image <i>I</i>, generate a caption sequence <b>y</b> = (<i>y</i><sub>1</sub>, &hellip;, <i>y</i><sub><i>T</i></sub>) describing its content. Success is measured by corpus <b>BLEU-1&hellip;4</b> against all five human reference captions on 1,091 test images, alongside distinct-word diversity. Splitting by image is mandatory so no test image's captions appear in training.</p>
+
+<h2>3. Dataset Used</h2>
+<p>We use <b>Flickr8k</b> [1] (8,091 images &times; 5 captions = 40,455 captions). Captions were lowercased, stripped of punctuation, and wrapped with <code>&lt;start&gt;</code> and <code>&lt;end&gt;</code> tokens. Applying a minimum frequency threshold of 5 on the 6,000 training images reduced the vocabulary from <b>7,699</b> to <b>2,566</b> words (including <code>&lt;pad&gt;</code> and <code>&lt;unk&gt;</code>).</p>
+
+<h2>4. Dataset Statistics</h2>
+<div class="table-caption">Table 1: Dataset statistics (Task C3).</div>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Images (Train / Val / Test)</td><td>6,000 / 1,000 / 1,091 (split by image)</td></tr>
+  <tr><td>Total captions</td><td>40,455 (5 per image)</td></tr>
+  <tr><td>Vocab (raw / min_freq &ge; 5)</td><td>7,699 / 2,566 (train-only)</td></tr>
+  <tr><td>Hardware &amp; training time</td><td>CPU-only; 555s (EffNetB0), 547s (MobileNetV3)</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/C3_Image_Captioning/figures/c3_eda.png" alt="C3 EDA">
+  <div class="fig-caption">Figure 1: Training caption-length distribution and top-15 most frequent words.</div>
+</div>
+
+<h2>5. Methodology</h2>
+<h3>5.1 Learning Setting</h3>
+<p>Frozen ImageNet CNN encoders [2] (<b>EfficientNet-B0</b>, 1,280-d; <b>MobileNetV3-Large</b>, 960-d) with cached features paired with a merge-architecture LSTM decoder: image feature &rarr; Linear(256)+ReLU; caption prefix &rarr; Embedding(256) &rarr; LSTM(256); elementwise sum + tanh &rarr; Linear(2,566).</p>
+<h3>5.2 Data Split Approach</h3>
+<p>Image-level 6,000 / 1,000 / 1,091 split (<code>random_state=42</code>). Vocabulary and early stopping were computed on train/val only; test images were evaluated once.</p>
+<h3>5.3 Parameter Settings</h3>
+<div class="table-caption">Table 2: Model and training hyperparameters.</div>
+<table>
+  <tr><th>Component</th><th>Configuration</th></tr>
+  <tr><td>Encoders (frozen)</td><td>EfficientNet-B0 (1,280-d) &amp; MobileNetV3-Large (960-d)</td></tr>
+  <tr><td>Decoder</td><td>Emb = 256, LSTM hidden = 256, Dropout = 0.3</td></tr>
+  <tr><td>Optimiser</td><td>Adam (lr = 1e-3), batch_size = 256, max 8 epochs, patience = 2</td></tr>
+  <tr><td>Decoding</td><td>Greedy (k=1) vs. Beam Search (k=3, k=5, len penalty &alpha;=0.7)</td></tr>
+</table>
+
+<h2>6. Results and Analysis</h2>
+<h3>6.1 Results</h3>
+<div class="table-caption">Table 3: Test-set corpus BLEU-1&hellip;4 and distinct generated words (n = 1,091).</div>
+<table>
+  <tr><th>Model</th><th>Decoding</th><th>B-1</th><th>B-2</th><th>B-3</th><th>B-4</th><th>Words</th></tr>
+  <tr><td>EffNetB0+LSTM</td><td>Greedy</td><td>0.5707</td><td>0.3917</td><td>0.2556</td><td>0.1676</td><td>195</td></tr>
+  <tr><td>EffNetB0+LSTM</td><td>Beam (k=3)</td><td>0.6064</td><td>0.4238</td><td>0.2858</td><td>0.1909</td><td>188</td></tr>
+  <tr><td><b>EffNetB0+LSTM</b></td><td><b>Beam (k=5)</b></td><td><b>0.6133</b></td><td><b>0.4337</b></td><td><b>0.2943</b></td><td><b>0.1970</b></td><td>199</td></tr>
+  <tr><td>MobileNetV3+LSTM</td><td>Greedy</td><td>0.5523</td><td>0.3804</td><td>0.2504</td><td>0.1640</td><td>195</td></tr>
+  <tr><td>MobileNetV3+LSTM</td><td>Beam (k=3)</td><td>0.6027</td><td>0.4229</td><td>0.2859</td><td>0.1925</td><td>201</td></tr>
+  <tr><td>MobileNetV3+LSTM</td><td>Beam (k=5)</td><td>0.6102</td><td>0.4273</td><td>0.2903</td><td>0.1944</td><td><b>202</b></td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/C3_Image_Captioning/figures/c3_examples.png" alt="C3 Examples">
+  <div class="fig-caption">Figure 2: Three good (top) and three poor (bottom) test captions from EffNetB0+LSTM (Beam k=3).</div>
+</div>
+
+<h3>6.2 Analysis</h3>
+<p><b>Beam search vs. greedy:</b> Beam search consistently raised BLEU-4 (+0.029 for EffNetB0, +0.030 for MobileNetV3) by avoiding locally greedy dead-ends, while keeping captions concise and grammatical.</p>
+<p><b>Repetitive captions &amp; distinct-word count:</b> Across all 1,091 test images, models used only <b>188–202 distinct words</b> (&lt; 8% of the 2,566-word vocabulary). Because cross-entropy training rewards high-probability templates (e.g., <i>"a black and white dog..."</i>, <i>"a man in a red shirt..."</i>), the decoder defaults to safe, frequent phrasing.</p>
+<p><b>Common error types:</b> As Figure 2 (bottom) illustrates, global pooled features struggle with <b>counting</b> (predicting <i>"a young girl"</i> for two children, <i>"a boy"</i> for a group of boys, <i>"a man"</i> for three children) and unusual <b>actions/poses</b> (missing <i>"upside down"</i> or <i>"flag football"</i>), defaulting to common gender/clothing priors.</p>
+
+<h2>7. Conclusion</h2>
+<p>Image-level splitting and cached EfficientNet-B0/MobileNetV3 features enabled fast CPU training of an LSTM merge captioner reaching 0.1970 BLEU-4 with beam search. Spatial attention (Show, Attend and Tell) and coverage/diversity penalties would help address counting errors and low vocabulary diversity.</p>
+
+<h2>AI Use Disclosure</h2>
+<p>I used an AI coding assistant for structuring the PyTorch feature-extraction and LSTM merge pipeline, plotting code, and drafting report text. The following parts were substantially assisted by AI: notebook cells in <code>C3_notebook.ipynb</code> and report formatting. I verified all content by executing the notebook top-to-bottom and checking every metric against the outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] M. Hodosh, P. Young, and J. Hockenmaier, "Framing image description as a ranking task: Data, models and evaluation metrics," <i>JAIR</i>, vol. 47, pp. 853–899, 2013.</p>
+<p>[2] A. Paszke et al., "PyTorch: An imperative style, high-performance deep learning library," <i>NeurIPS</i>, 2019.</p>
+</div>
+
+</div>
+</body>
+</html>
