@@ -1,0 +1,143 @@
+{
+  "clean_counts": [
+    [
+      "Raw",
+      753913
+    ],
+    [
+      "Non-empty",
+      753913
+    ],
+    [
+      "No duplicates",
+      724408
+    ],
+    [
+      "Length ratio <= 3",
+      719690
+    ],
+    [
+      "Length <= 30 tokens",
+      432566
+    ],
+    [
+      "Contains Urdu script",
+      431215
+    ]
+  ],
+  "train_sub": 50000,
+  "val_size": 2000,
+  "test_size": 2000,
+  "en_vocab": 6000,
+  "ur_vocab": 6000,
+  "en_mean_len": 16.85484,
+  "ur_mean_len": 16.81038,
+  "en_oov_pct": 4.69706347568943,
+  "ur_oov_pct": 6.227001927457508,
+  "train_time_s": 836.239693403244,
+  "results": [
+    {
+      "Model": "Model 1: GRU+Attn (Greedy)",
+      "sacreBLEU": 0.9583300081190477,
+      "chrF": 9.265850485652287
+    },
+    {
+      "Model": "Model 1: GRU+Attn (Beam k=4)",
+      "sacreBLEU": 1.3451934367063465,
+      "chrF": 9.737268806303806
+    },
+    {
+      "Model": "Model 2: MarianMT (Pretrained)",
+      "sacreBLEU": 26.56086541939377,
+      "chrF": 43.93612327450279
+    }
+  ],
+  "buckets": [
+    {
+      "Bucket": "1-5",
+      "Count": 307,
+      "Model1_Beam": 0.06561084510940834,
+      "Model2_MarianMT": 22.783350015273527
+    },
+    {
+      "Bucket": "6-10",
+      "Count": 410,
+      "Model1_Beam": 0.47045909726278085,
+      "Model2_MarianMT": 27.748729000965756
+    },
+    {
+      "Bucket": "11-20",
+      "Count": 515,
+      "Model1_Beam": 1.063135590841463,
+      "Model2_MarianMT": 24.371462878749377
+    },
+    {
+      "Bucket": "21-100",
+      "Count": 751,
+      "Model1_Beam": 1.1107784690724365,
+      "Model2_MarianMT": 27.42583297714155
+    }
+  ],
+  "examples": [
+    {
+      "src": "My 50 hours of community service meant cleaning a city I didn't care about.",
+      "ref": "کے بارے میں میں پرواہ نہیں ایک شہر کی صفائی کا مطلب کمیونٹی کی خدمت میری 50 گھنٹے",
+      "m1_beam": "میں نے کہا کہ میں نے کہا کہ میں نے کہا کہ میرے رب کی طرف ہے",
+      "m2_marian": "کمیونٹی سروس کے 50 گھنٹے کا مطلب تھا کہ میں نے اس شہر کی صفائی نہیں کی تھی."
+    },
+    {
+      "src": "UM, HE'S MY MOM'S BOYFRIEND.",
+      "ref": "UM، وہ میری ماں اور پریمی کے.",
+      "m1_beam": "<unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk>",
+      "m2_marian": "Sangmin، وہ میری ماں کے دوست ہے."
+    },
+    {
+      "src": "Those [believers] who responded to Allah and the Messenger after injury had struck them. For those who did good among them and feared Allah is a great reward -",
+      "ref": "جن لوگوں نے زخم کھانے کے بعد بھی اللہ اور رسول کی پکار پر لبیک کہا اُن میں جو اشخاص نیکوکار اور پرہیز گار ہیں اُن کے لیے بڑا اجر ہے",
+      "m1_beam": "اور جو لوگ ایمان لائے اور ان کے لئے لوگ ایمان لائے اور ان کے لئے لوگ ایمان لائے اور",
+      "m2_marian": "جن لوگوں نے زخم کھا چکنے کے بعد بھی اللہ اور رسول (صلی اللہ علیہ وآلہ وسلم) کے حکم پر لبیک کہا، اُن میں جو صاحبانِ اِحسان ہیں اور پرہیزگار ہیں، ان کے لئے بڑا اَجر ہے،"
+    },
+    {
+      "src": "Family lives in Kuwait. We've been listening in on their calls.",
+      "ref": "فون کال سننے سے پتہ چلا کہ اس کا خاندان کویت میں ہے",
+      "m1_beam": "اور ہم نے ان کے پاس <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk>",
+      "m2_marian": "ہم نے ان کے فون پر سن رہے ہیں."
+    },
+    {
+      "src": "As a fellow member of the artist community, I can testify that there is hardly an artist in this country who has not received a death threat for some reason or the other.",
+      "ref": "فنکار برادری کے ایک رکن کی حیثیت سے میں پوری ذمہ داری سے یہ بات کہہ رہا ہوں کہ اس ملک میں شائد ہی کوئی فنکار ایسا ہو کہ جسے کسی نہ کسی وجہ سے قتل کی دھمکی نہ ملی ہو۔",
+      "m1_beam": "اور <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk>",
+      "m2_marian": "مَیں اِس بات کی تصدیق کر سکتا ہوں کہ اس مُلک میں کوئی مشرک نہیں جس کو کسی وجہ سے موت کا خطرہ نہ ہو ۔"
+    },
+    {
+      "src": "Six gunmen dressed in paramilitary uniforms entered the Army Public School in Peshawar, with only murder on their minds. More than a hundred and thirty innocent, beautiful, and hopeful children had their lives snatched from them in the most terrifying way possible.",
+      "ref": "کچھ ہی دیر بعد میرے شوہر نے مجھے ایک ایس ایم ایس کیا ،اس نے لکھا کہ ہم جب ایسی ہی عمر میں تھےاور صبح ہی صبح اسکول میں اسمبلی میں کھڑے ہوتے تھے تو ہم ایسے کسی واقعے کا، تصور بھی نہیں کرسکتے تھے۔",
+      "m1_beam": "<unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk> <unk>",
+      "m2_marian": "ایس آئی ایس آئی ایس آئی اے میں چھ بندوقیں اسکول میں داخل ہوئیں، اپنے دماغ پر صرف ایک سو اور تیس سے زائد زخمی ہوئے، اور بچوں کو امید ہے کہ وہ ان سے سب سے زیادہ خوفناک طریقے سے اپنی جانیں چھین لیں."
+    },
+    {
+      "src": "He created man",
+      "ref": "انسان کو پیدا کیا ہے",
+      "m1_beam": "اور اس میں نے اس کی طرف سے پیدا کیا ہے",
+      "m2_marian": "اسی نے انسان کو پیدا کیا۔"
+    },
+    {
+      "src": "paper size",
+      "ref": "paper size",
+      "m1_beam": "<unk> <unk> <unk> <unk> <unk> <unk>",
+      "m2_marian": "کاغذ کا سائز"
+    },
+    {
+      "src": "paper size",
+      "ref": "paper size",
+      "m1_beam": "<unk> <unk> <unk> <unk> <unk> <unk>",
+      "m2_marian": "کاغذ کا سائز"
+    },
+    {
+      "src": "WHEN THE SKY is split asunder,",
+      "ref": "جب آسمان شگافتہ ہوجائے گا",
+      "m1_beam": "اور جب اس دن ( یعنی <unk> ) کی طرف <unk> ہوں گے",
+      "m2_marian": "جب آسمان پھٹ جائے گا"
+    }
+  ]
+}
