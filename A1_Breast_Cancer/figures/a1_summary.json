@@ -1,0 +1,72 @@
+{
+  "n_samples": 569,
+  "n_features": 30,
+  "n_malignant": 212,
+  "n_benign": 357,
+  "train_size": 455,
+  "test_size": 114,
+  "results": [
+    {
+      "Model": "Logistic Regression",
+      "Best Params": "{'clf__C': 1.0}",
+      "CV ROC-AUC": "0.9958 +/- 0.0047",
+      "Accuracy": 0.9649122807017544,
+      "Precision": 0.975,
+      "Recall": 0.9285714285714286,
+      "F1": 0.9512195121951219,
+      "ROC-AUC": 0.996031746031746
+    },
+    {
+      "Model": "SVM (RBF)",
+      "Best Params": "{'clf__C': 10.0, 'clf__gamma': 0.01}",
+      "CV ROC-AUC": "0.9954 +/- 0.0053",
+      "Accuracy": 0.9824561403508771,
+      "Precision": 1.0,
+      "Recall": 0.9523809523809523,
+      "F1": 0.975609756097561,
+      "ROC-AUC": 0.996031746031746
+    },
+    {
+      "Model": "Random Forest",
+      "Best Params": "{'clf__max_depth': 10, 'clf__n_estimators': 100}",
+      "CV ROC-AUC": "0.9890 +/- 0.0068",
+      "Accuracy": 0.9736842105263158,
+      "Precision": 1.0,
+      "Recall": 0.9285714285714286,
+      "F1": 0.9629629629629629,
+      "ROC-AUC": 0.9928902116402116
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Best Params": "{'clf__learning_rate': 0.1, 'clf__max_depth': 3, 'clf__n_estimators': 200}",
+      "CV ROC-AUC": "0.9912 +/- 0.0057",
+      "Accuracy": 0.9649122807017544,
+      "Precision": 1.0,
+      "Recall": 0.9047619047619048,
+      "F1": 0.95,
+      "ROC-AUC": 0.9953703703703705
+    }
+  ],
+  "best_model": "SVM (RBF)",
+  "threshold_default": {
+    "threshold": 0.5,
+    "recall": 0.9523809523809523,
+    "precision": 1.0,
+    "f1": 0.975609756097561,
+    "fp": 0.0,
+    "fn": 2.0
+  },
+  "threshold_high_recall": {
+    "threshold": 0.5750000000000001,
+    "recall": 0.9523809523809523,
+    "precision": 1.0,
+    "f1": 0.975609756097561,
+    "fp": 0.0,
+    "fn": 2.0
+  },
+  "n_dropped_corr": 10,
+  "reduced_f1": 0.975609756097561,
+  "reduced_auc": 0.9950396825396826,
+  "reduced_recall": 0.9523809523809523,
+  "reduced_acc": 0.9824561403508771
+}
