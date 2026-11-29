@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task A2: Predicting Concrete Compressive Strength</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.3pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.2px solid #222;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .uni-line {
+    font-size: 8pt;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 2px 0 3px 0;
+  }
+  .meta {
+    font-size: 8.5pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 6px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: bold;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+  ul, ol {
+    margin: 2px 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+  }
+  th, td {
+    border-top: 0.7px solid #333;
+    border-bottom: 0.7px solid #333;
+    padding: 2px 3.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-top: 1.2px solid #111;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  tr:last-child td {
+    border-bottom: 1.2px solid #111;
+  }
+  .figure {
+    text-align: center;
+    margin: 4px 0 5px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 48mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-caption {
+    font-size: 8pt;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .refs {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .refs p {
+    margin-bottom: 2px;
+    padding-left: 14px;
+    text-indent: -14px;
+  }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="uni-line">The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence</div>
+  <div class="title">Task A2: Predicting Concrete Compressive Strength</div>
+  <div class="meta">Muhammad Saim &nbsp;|&nbsp; Roll No. 70177756 &nbsp;|&nbsp; Section A</div>
+  <div class="meta">Repository: https://github.com/70177756-creator/AI101-ML-Assignment-70177756 &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+</div>
+<div class="two-col">
+
+<h2>1. Introduction</h2>
+<p>Standard laboratory testing of concrete compressive strength requires curing for up to 28 days, delaying construction decisions. We trained and compared four regression models on 1,030 concrete mixes and evaluated domain-engineered features (<code>water/cement</code> ratio and <code>log(age)</code>). <b>Gradient Boosting</b> with engineered features achieved a test RMSE of <b>4.25 MPa</b> (<i>R</i><sup>2</sup> = 0.9299), 56.6% lower than the raw linear baseline (9.80 MPa).</p>
+
+<h2>2. Problem Statement</h2>
+<p>Given <b>x</b> &isin; &Ropf;<sup>8</sup> (seven mix-design ingredients in kg/m<sup>3</sup> and curing age in days), learn <i>f</i> : <b>x</b> &rarr; <i>y</i> &isin; &Ropf;<sub>&gt;0</sub> predicting compressive strength in MPa. Success is evaluated on the held-out test set via <b>RMSE</b>, <b>MAE</b>, and <b><i>R</i><sup>2</sup></b>. The key challenge is strong non-linearity: strength rises rapidly in early days and plateaus logarithmically.</p>
+
+<h2>3. Dataset Used</h2>
+<p>We use the <b>Concrete Compressive Strength</b> dataset from the UCI ML Repository (ID 165) [1], containing 1,030 samples and 8 numeric inputs (cement, blast-furnace slag, fly ash, water, superplasticiser, coarse aggregate, fine aggregate, age) with target strength in 2.33–82.60 MPa. There are 0 missing values; all 1,030 rows were retained.</p>
+
+<h2>4. Dataset Statistics</h2>
+<div class="table-caption">Table 1: Dataset statistics (Task A2).</div>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Samples (after cleaning)</td><td>1,030 (0 missing)</td></tr>
+  <tr><td>Features (raw / engineered)</td><td>8 numeric / 10 numeric</td></tr>
+  <tr><td>Target range (MPa)</td><td>2.33 – 82.60 (mean 35.82 &plusmn; 16.71)</td></tr>
+  <tr><td>Age skewness</td><td>3.27 (strongly right-skewed)</td></tr>
+  <tr><td>Train / Test split (80/20)</td><td>824 / 206</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/A2_Concrete_Strength/figures/a2_eda.png" alt="A2 EDA">
+  <div class="fig-caption">Figure 1: Skewed age distribution (left), strength vs. age (middle), and strength vs. water/cement ratio (right).</div>
+</div>
+
+<h2>5. Methodology</h2>
+<h3>5.1 Learning Setting</h3>
+<p>Supervised regression comparing Linear Regression (baseline), Polynomial + Ridge Regression, Gradient Boosting Regressor, and MLPRegressor [2]. Feature engineering adds <code>water_cement = water/cement</code> and <code>log_age = log(age)</code>.</p>
+<h3>5.2 Data Split Approach</h3>
+<p>We use an 80/20 train/test split (<code>random_state=42</code>). All scalers and 5-fold CV <code>GridSearchCV</code> (minimising RMSE) are fitted on the 824 training samples only; the 206 test samples are evaluated once.</p>
+<h3>5.3 Parameter Settings</h3>
+<div class="table-caption">Table 2: Hyperparameter search space and selected values (Engineered 10).</div>
+<table>
+  <tr><th>Model</th><th>Search Space</th><th>Selected</th></tr>
+  <tr><td>Linear Regression</td><td>default (with StandardScaler)</td><td>default</td></tr>
+  <tr><td>Poly + Ridge</td><td>deg &isin; {2, 3}, &alpha; &isin; {0.1, 1, 10, 50}</td><td>deg = 3, &alpha; = 10.0</td></tr>
+  <tr><td>Gradient Boosting</td><td>n &isin; {150, 300}, d &isin; {3, 4}, lr &isin; {0.05, 0.1}</td><td>n = 300, d = 4, lr = 0.1</td></tr>
+  <tr><td>MLPRegressor</td><td>(64, 32), early_stopping, &alpha; &isin; {1e-3, 1e-2, 0.1}</td><td>&alpha; = 0.001</td></tr>
+</table>
+
+<h2>6. Results and Analysis</h2>
+<h3>6.1 Results</h3>
+<div class="table-caption">Table 3: Test-set results (n = 206) with Raw (8) vs. Engineered (10) features.</div>
+<table>
+  <tr><th>Model (Features)</th><th>CV RMSE</th><th>MAE</th><th>RMSE</th><th><i>R</i><sup>2</sup></th></tr>
+  <tr><td>Linear Reg. (Raw 8)</td><td>10.63&plusmn;0.48</td><td>7.75</td><td>9.80</td><td>0.6276</td></tr>
+  <tr><td>Linear Reg. (Eng 10)</td><td>7.06&plusmn;0.53</td><td>5.29</td><td>6.56</td><td>0.8329</td></tr>
+  <tr><td>Poly+Ridge (Raw 8)</td><td>6.22&plusmn;0.51</td><td>4.93</td><td>7.09</td><td>0.8047</td></tr>
+  <tr><td>Poly+Ridge (Eng 10)</td><td>4.86&plusmn;0.52</td><td>4.07</td><td>5.78</td><td>0.8705</td></tr>
+  <tr><td>MLPRegressor (Raw 8)</td><td>9.78&plusmn;4.91</td><td>4.56</td><td>5.76</td><td>0.8714</td></tr>
+  <tr><td>MLPRegressor (Eng 10)</td><td>5.54&plusmn;0.80</td><td>3.94</td><td>5.43</td><td>0.8857</td></tr>
+  <tr><td>Grad. Boost (Raw 8)</td><td>4.83&plusmn;0.53</td><td>2.91</td><td>4.44</td><td>0.9237</td></tr>
+  <tr><td><b>Grad. Boost (Eng 10)</b></td><td><b>4.78&plusmn;0.38</b></td><td><b>2.82</b></td><td><b>4.25</b></td><td><b>0.9299</b></td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/A2_Concrete_Strength/figures/a2_results.png" alt="A2 Results">
+  <div class="fig-caption">Figure 2: Predicted vs. actual strength (left) and residuals (right) for Gradient Boosting (Eng 10).</div>
+</div>
+
+<h3>6.2 Analysis</h3>
+<p><b>Why Linear Regression under-performs:</b> It assumes a linear relationship between inputs and strength, which is violated by logarithmic curing kinetics and non-linear water–cement interactions.</p>
+<p><b>Impact of engineered features:</b> Adding <code>water_cement</code> and <code>log_age</code> helped linear/parametric models dramatically (Linear RMSE dropped 9.80 &rarr; 6.56 MPa; Poly+Ridge 7.09 &rarr; 5.78 MPa) by linearising the domain physics, while Gradient Boosting gained a smaller boost (4.44 &rarr; 4.25 MPa) since trees already model non-linearities.</p>
+<p><b>Errors &amp; feature importance:</b> Largest errors occur on mixes with unusual slag/fly-ash ratios or early-age samples where strength changes steepest. Top Gradient Boosting importances are <code>water_cement</code> (0.335), <code>age</code> (0.218), and <code>log_age</code> (0.163), confirming Abrams' law that lower water/cement ratio and longer curing drive strength.</p>
+
+<h2>7. Conclusion</h2>
+<p>Domain feature engineering (<code>water/cement</code>, <code>log(age)</code>) reduced Linear Regression RMSE by 33%, while tuned Gradient Boosting achieved 4.25 MPa RMSE and 0.9299 <i>R</i><sup>2</sup>. Future work could test LightGBM/XGBoost and quantile regression for prediction intervals.</p>
+
+<h2>AI Use Disclosure</h2>
+<p>I used an AI coding assistant for structuring the scikit-learn Pipeline, generating plotting code, and drafting report text. The following parts were substantially assisted by AI: notebook cells in <code>A2_notebook.ipynb</code> and report formatting. I verified all content by executing the notebook top-to-bottom and checking every metric against the outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] I.-C. Yeh, "Modeling of strength of high-performance concrete using artificial neural networks," <i>Cement and Concrete Research</i>, vol. 28, no. 12, pp. 1797–1808, 1998.</p>
+<p>[2] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <i>JMLR</i>, vol. 12, pp. 2825–2830, 2011.</p>
+</div>
+
+</div>
+</body>
+</html>
