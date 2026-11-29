@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task B1: Detecting Fraudulent Job Postings</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.3pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.2px solid #222;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .uni-line {
+    font-size: 8pt;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 2px 0 3px 0;
+  }
+  .meta {
+    font-size: 8.5pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 6px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: bold;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+  ul, ol {
+    margin: 2px 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+  }
+  th, td {
+    border-top: 0.7px solid #333;
+    border-bottom: 0.7px solid #333;
+    padding: 2px 3.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-top: 1.2px solid #111;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  tr:last-child td {
+    border-bottom: 1.2px solid #111;
+  }
+  .figure {
+    text-align: center;
+    margin: 4px 0 5px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 48mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-caption {
+    font-size: 8pt;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .refs {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .refs p {
+    margin-bottom: 2px;
+    padding-left: 14px;
+    text-indent: -14px;
+  }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="uni-line">The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence</div>
+  <div class="title">Task B1: Detecting Fraudulent Job Postings</div>
+  <div class="meta">Muhammad Saim &nbsp;|&nbsp; Roll No. 70177756 &nbsp;|&nbsp; Section A</div>
+  <div class="meta">Repository: https://github.com/70177756-creator/AI101-ML-Assignment-70177756 &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+</div>
+<div class="two-col">
+
+<h2>1. Introduction</h2>
+<p>Fraudulent job advertisements waste applicants' time and expose them to phishing and financial scams. We built a leakage-free <code>ColumnTransformer</code> pipeline combining structured metadata, missingness indicators, and TF-IDF text features across 17,880 postings. <b>LightGBM</b> achieved the highest fraud-class F1 of <b>0.8780</b> (PR-AUC = 0.9213), beating text-only (0.8226) and structured-only (0.6812) ablations.</p>
+
+<h2>2. Problem Statement</h2>
+<p>Given a job posting's free text (title, company profile, description, requirements, benefits), categorical metadata, binary flags, and missingness indicators, learn <i>f</i> : <b>x</b> &rarr; <i>y</i> &isin; {0, 1}, where <i>y</i> = 1 denotes <b>fraudulent</b>. With only 4.84% fraudulent postings, accuracy is misleading; success is measured by <b>Fraud F1</b> and <b>PR-AUC</b>.</p>
+
+<h2>3. Dataset Used</h2>
+<p>We use the <b>EMSCAD Real or Fake Job Posting Prediction</b> dataset from Kaggle [1] (17,880 postings &times; 18 columns; 866 fraudulent, 17,014 real). We created 6 missingness indicators (e.g., <code>missing_company_profile</code>, <code>missing_salary_range</code>), concatenated and cleaned the 5 text fields, and added character-length and word-count features.</p>
+
+<h2>4. Dataset Statistics</h2>
+<div class="table-caption">Table 1: Dataset statistics (Task B1).</div>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Samples (after cleaning)</td><td>17,880 (866 fraud = 4.84%)</td></tr>
+  <tr><td>Features (num / bin / cat / text)</td><td>2 / 9 / 5 / 1 (concatenated TF-IDF)</td></tr>
+  <tr><td>Missingness (top columns)</td><td>salary_range (83.9%), department (64.6%), company_profile (18.5%)</td></tr>
+  <tr><td>Train / Val / Test (70/15/15)</td><td>12,516 / 2,682 / 2,682</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/B1_Fake_Job_Postings/figures/b1_eda.png" alt="B1 EDA">
+  <div class="fig-caption">Figure 1: Missingness %, text word count by class, and fraud rate by company logo.</div>
+</div>
+
+<h2>5. Methodology</h2>
+<h3>5.1 Learning Setting</h3>
+<p>Supervised imbalanced binary classification comparing Logistic Regression, Linear SVM, and LightGBM inside a <code>ColumnTransformer</code> pipeline [2] with <code>StandardScaler</code>, <code>OneHotEncoder(max_categories=25)</code>, and <code>TfidfVectorizer(max_features=20000, ngram_range=(1,2))</code>.</p>
+<h3>5.2 Data Split Approach</h3>
+<p>Stratified 70/15/15 train/val/test split (<code>random_state=42</code>). All transformers and <code>class_weight='balanced'</code> were fitted on the training split only; decision thresholds were tuned on the validation set to maximise fraud F1, and the test set was evaluated once.</p>
+<h3>5.3 Parameter Settings</h3>
+<div class="table-caption">Table 2: Model configurations (all with class_weight='balanced').</div>
+<table>
+  <tr><th>Model</th><th>Settings</th><th>Val Thresh</th></tr>
+  <tr><td>Logistic Regression</td><td>C = 2.0, max_iter = 1000</td><td>0.737</td></tr>
+  <tr><td>Linear SVM</td><td>C = 0.5, max_iter = 2000</td><td>0.106</td></tr>
+  <tr><td>LightGBM</td><td>n_est = 300, lr = 0.08</td><td>0.389</td></tr>
+</table>
+
+<h2>6. Results and Analysis</h2>
+<h3>6.1 Results &amp; Ablation</h3>
+<div class="table-caption">Table 3: Test-set results (n = 2,682) and LightGBM ablation study.</div>
+<table>
+  <tr><th>Model / Feature Set</th><th>Prec</th><th>Rec</th><th>F1</th><th>PR-AUC</th><th>ROC-AUC</th></tr>
+  <tr><td>Logistic Regression</td><td>0.8492</td><td>0.8231</td><td>0.8359</td><td>0.9190</td><td><b>0.9916</b></td></tr>
+  <tr><td>Linear SVM</td><td>0.9016</td><td><b>0.8462</b></td><td>0.8730</td><td><b>0.9404</b></td><td>0.9904</td></tr>
+  <tr><td><b>LightGBM (Combined)</b></td><td><b>0.9310</b></td><td>0.8308</td><td><b>0.8780</b></td><td>0.9213</td><td>0.9899</td></tr>
+  <tr><td>LightGBM (Structured)</td><td>0.7879</td><td>0.6000</td><td>0.6812</td><td>0.7744</td><td>0.9675</td></tr>
+  <tr><td>LightGBM (Text only)</td><td>0.8644</td><td>0.7846</td><td>0.8226</td><td>0.8928</td><td>0.9786</td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/B1_Fake_Job_Postings/figures/b1_results.png" alt="B1 Results">
+  <div class="fig-caption">Figure 2: Precision–Recall curves (left) and LightGBM confusion matrix (right).</div>
+</div>
+
+<h3>6.2 Analysis</h3>
+<p><b>Why accuracy misleads:</b> A trivial dummy classifier predicting "real" for every posting achieves <b>95.15% accuracy</b> but 0.0000 fraud F1. PR-AUC and fraud F1 directly measure detection of the 4.84% minority class.</p>
+<p><b>Ablation gain:</b> Combining text and structured features (F1 = 0.8780, PR-AUC = 0.9213) beats text-only by <b>+0.0555 F1</b> and structured-only by <b>+0.1968 F1</b>, proving that metadata/missingness and wording are complementary.</p>
+<p><b>Predictive signals &amp; false positives:</b> Fraudulent postings often lack a company logo or profile and use terms like <code>link</code>, <code>earn</code>, <code>money</code>, <code>data entry</code>, and <code>000</code>. Inspection of the 8 false positives (e.g., an Accounting Clerk and a Receptionist posting) shows they are legitimate small employers that omitted their company profile and logo (<code>has_logo=0, missing_profile=1</code>).</p>
+
+<h2>7. Conclusion</h2>
+<p>Combining TF-IDF uni/bi-grams with missingness indicators and metadata in LightGBM achieved 0.8780 fraud F1 and 93.1% precision. Future work could test pretrained sentence embeddings (e.g., MiniLM) and domain-specific URL/email pattern features.</p>
+
+<h2>AI Use Disclosure</h2>
+<p>I used an AI coding assistant for structuring the ColumnTransformer pipeline, plotting code, and drafting report text. The following parts were substantially assisted by AI: notebook cells in <code>B1_notebook.ipynb</code> and report formatting. I verified all content by executing the notebook top-to-bottom and checking every metric against the outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] S. Vidros, C. Kolias, G. Kambourakis, and L. Akoglu, "Automatic detection of online recruitment frauds: Characteristics, methods, and a public dataset," <i>Future Internet</i>, vol. 9, no. 1, 2017.</p>
+<p>[2] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <i>JMLR</i>, vol. 12, pp. 2825–2830, 2011.</p>
+</div>
+
+</div>
+</body>
+</html>
