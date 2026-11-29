@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task C1: English-to-Urdu Neural Machine Translation</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.3pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.2px solid #222;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .uni-line {
+    font-size: 8pt;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 2px 0 3px 0;
+  }
+  .meta {
+    font-size: 8.5pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 6px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: bold;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+  ul, ol {
+    margin: 2px 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 4px 0 2px 0;
+    break-after: avoid;
+  }
+  th, td {
+    border-top: 0.7px solid #333;
+    border-bottom: 0.7px solid #333;
+    padding: 2px 3.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-top: 1.2px solid #111;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  tr:last-child td {
+    border-bottom: 1.2px solid #111;
+  }
+  .figure {
+    text-align: center;
+    margin: 4px 0 5px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    max-height: 48mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-caption {
+    font-size: 8pt;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .refs {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .refs p {
+    margin-bottom: 2px;
+    padding-left: 14px;
+    text-indent: -14px;
+  }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="uni-line">The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence</div>
+  <div class="title">Task C1: English-to-Urdu Neural Machine Translation</div>
+  <div class="meta">Muhammad Saim &nbsp;|&nbsp; Roll No. 70177756 &nbsp;|&nbsp; Section A</div>
+  <div class="meta">Repository: https://github.com/70177756-creator/AI101-ML-Assignment-70177756 &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+</div>
+<div class="two-col">
+
+<h2>1. Introduction</h2>
+<p>English-to-Urdu Neural Machine Translation (NMT) is challenging due to divergent word order (SVO vs. SOV), right-to-left Urdu script, and rich morphology. We cleaned OPUS-100 (<code>en-ur</code>), trained a 6,000-word GRU encoder–decoder with Luong attention on 50,000 pairs, and compared it against pretrained <code>Helsinki-NLP/opus-mt-en-ur</code> (MarianMT). <b>MarianMT</b> achieved <b>26.56</b> sacreBLEU (43.94 chrF) on the 2,000 test pairs, whereas our from-scratch GRU model reached <b>1.35</b> sacreBLEU (9.74 chrF) with beam search (<i>k</i> = 4).</p>
+
+<h2>2. Problem Statement</h2>
+<p>Given an English source sentence <b>x</b> = (<i>x</i><sub>1</sub>, &hellip;, <i>x<sub>T</sub></i>), learn <i>f</i> : <b>x</b> &rarr; <b>y</b> = (<i>y</i><sub>1</sub>, &hellip;, <i>y<sub>T'</sub></i>) in Urdu. Success is evaluated on the official 2,000 test pairs via corpus <b>sacreBLEU</b> and <b>chrF</b>. Noisy web-scraped pairs (untranslated targets, extreme length ratios) must be filtered before training.</p>
+
+<h2>3. Dataset Used &amp; Cleaning</h2>
+<p>We use <b>OPUS-100 (en–ur)</b> [1] (753,913 train / 2,000 val / 2,000 test). Sequential filtering on training pairs: raw (753,913) &rarr; non-empty (753,913) &rarr; no duplicates (724,408) &rarr; length ratio &le; 3 (719,690) &rarr; length &le; 30 tokens (432,566) &rarr; contains Urdu script <code>[\u0600-\u06FF]</code> (<b>431,215</b>). We sampled <b>50,000</b> cleaned pairs (<code>seed=42</code>).</p>
+
+<h2>4. Dataset Statistics</h2>
+<div class="table-caption">Table 1: Dataset statistics (Task C1).</div>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Train (cleaned subset) / Val / Test</td><td>50,000 / 2,000 / 2,000</td></tr>
+  <tr><td>Mean token length (EN / UR)</td><td>16.85 / 16.81</td></tr>
+  <tr><td>Vocabulary size (word-level, min_freq=2)</td><td>6,000 EN / 6,000 UR</td></tr>
+  <tr><td>Test-set OOV rate (EN / UR)</td><td>4.70% / 6.23%</td></tr>
+  <tr><td>Hardware &amp; Model 1 training time</td><td>CPU-only; 836.2s (13.9 min)</td></tr>
+</table>
+
+<h2>5. Methodology</h2>
+<h3>5.1 Learning Setting &amp; Tokenisation</h3>
+<p>We chose word-level tokenisation capped at 6,000 tokens per language (built on the training subset only) so OOV rates are directly measurable. <b>Model 1</b> is a bidirectional GRU encoder + GRU decoder with Luong dot-product attention [2]. <b>Model 2</b> is pretrained <code>Helsinki-NLP/opus-mt-en-ur</code> (MarianMT).</p>
+<h3>5.2 Data Split &amp; Hyperparameters</h3>
+<p>Official OPUS-100 splits (50k train / 2k val / 2k test). Model 1 uses <code>emb=96</code>, <code>hid=128</code>, <code>dropout=0.2</code>, <code>Adam(lr=2e-3)</code>, <code>batch=256</code>, <code>MAX_LEN=22</code>, max 6 epochs with early stopping (patience=2). Decoding compares greedy vs. beam search (<i>k</i> = 4).</p>
+
+<h2>6. Results and Analysis</h2>
+<h3>6.1 Results</h3>
+<div class="table-caption">Table 2: Test-set sacreBLEU and chrF (n = 2,000) and examples.</div>
+<table>
+  <tr><th>Model</th><th>sacreBLEU</th><th>chrF</th></tr>
+  <tr><td>Model 1: GRU + Luong Attn (Greedy)</td><td>0.96</td><td>9.27</td></tr>
+  <tr><td>Model 1: GRU + Luong Attn (Beam k=4)</td><td>1.35</td><td>9.74</td></tr>
+  <tr><td><b>Model 2: MarianMT (Pretrained)</b></td><td><b>26.56</b></td><td><b>43.94</b></td></tr>
+</table>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/C1_English_Urdu_NMT/figures/c1_results.png" alt="C1 Results">
+  <div class="fig-caption">Figure 1: Model 1 loss curves (left) and test BLEU by source-length bucket (right).</div>
+</div>
+<div class="figure">
+  <img src="file:///C:/Users/sandh/Desktop/Assignment/AI101-ML-Assignment/C1_English_Urdu_NMT/figures/c1_attention.png" alt="C1 Attention">
+  <div class="fig-caption">Figure 2: Attention heatmaps for two short test sentences.</div>
+</div>
+
+<h3>6.2 Analysis</h3>
+<p><b>Gap with MarianMT &amp; contamination:</b> MarianMT leads by +25.21 BLEU because it is a 6-layer Transformer trained on millions of OPUS parallel sentences with 32k SentencePiece subwords, whereas Model 1 was trained on 50k pairs with a 6k word vocabulary. Moreover, MarianMT was trained on OPUS data, so domain/corpus overlap (contamination) with OPUS-100 is likely.</p>
+<p><b>Dominant errors:</b> In Model 1, <b><code>&lt;unk&gt;</code> flooding</b> (6.23% Urdu OOV) and <b>phrase repetition</b> (e.g., <i>"میں نے کہا کہ..."</i> repeated) dominate, alongside noisy OPUS-100 test references (e.g., <code>"paper size"</code> untranslated in ref). Sample: <i>"He created man"</i> &rarr; M1: <i>"اور اس میں نے اس کی طرف سے پیدا کیا ہے"</i>, M2: <i>"اسی نے انسان کو پیدا کیا۔"</i></p>
+<p><b>Length &amp; beam search:</b> Beam search (<i>k</i> = 4) improved Model 1 BLEU from 0.96 to 1.35 (+0.47 chrF). Short 1–5 token sentences score low on BLEU (0.07) due to 4-gram sparsity, while 6–20 token sentences peak at 27.75 BLEU for MarianMT.</p>
+
+<h2>7. Conclusion</h2>
+<p>Cleaning OPUS-100 removed 322,698 noisy pairs, and beam search improved our from-scratch GRU+Luong model over greedy decoding. Pretrained MarianMT vastly outperformed the 50k word-level RNN, demonstrating the necessity of subword BPE/SentencePiece and Transformer pretraining for low-resource morphology.</p>
+
+<h2>AI Use Disclosure</h2>
+<p>I used an AI coding assistant for structuring the PyTorch Luong-attention Seq2Seq code, plotting code, and drafting report text. The following parts were substantially assisted by AI: notebook cells in <code>C1_notebook.ipynb</code> and report formatting. I verified all content by executing the notebook top-to-bottom and checking every metric against the outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] B. Zhang et al., "Improving massively multilingual neural machine translation and zero-shot translation," <i>ACL</i>, 2020 (OPUS-100).</p>
+<p>[2] M.-T. Luong, H. Pham, and C. D. Manning, "Effective approaches to attention-based neural machine translation," <i>EMNLP</i>, 2015.</p>
+</div>
+
+</div>
+</body>
+</html>
