@@ -1,0 +1,100 @@
+{
+  "n_images": 8091,
+  "train_imgs": 6000,
+  "val_imgs": 1000,
+  "test_imgs": 1091,
+  "vocab_before": 7699,
+  "vocab_after": 2566,
+  "train_time_resnet": 554.5256850719452,
+  "train_time_effnet": 546.5963127613068,
+  "results": [
+    {
+      "Model": "EffNetB0+LSTM",
+      "Decoding": "Greedy",
+      "BLEU-1": 0.5706870983687593,
+      "BLEU-2": 0.3917013559055786,
+      "BLEU-3": 0.2556337443666439,
+      "BLEU-4": 0.16762834482255376,
+      "Distinct Words": 195
+    },
+    {
+      "Model": "EffNetB0+LSTM",
+      "Decoding": "Beam (k=3)",
+      "BLEU-1": 0.6063903882987985,
+      "BLEU-2": 0.4238076112446753,
+      "BLEU-3": 0.28577969456443225,
+      "BLEU-4": 0.19086543666436978,
+      "Distinct Words": 188
+    },
+    {
+      "Model": "EffNetB0+LSTM",
+      "Decoding": "Beam (k=5)",
+      "BLEU-1": 0.6133104878708631,
+      "BLEU-2": 0.43368031002510055,
+      "BLEU-3": 0.2942874503909337,
+      "BLEU-4": 0.1970122191897808,
+      "Distinct Words": 199
+    },
+    {
+      "Model": "MobileNetV3+LSTM",
+      "Decoding": "Greedy",
+      "BLEU-1": 0.5523325121195264,
+      "BLEU-2": 0.3804152102122078,
+      "BLEU-3": 0.25037055371688205,
+      "BLEU-4": 0.16398885749460088,
+      "Distinct Words": 195
+    },
+    {
+      "Model": "MobileNetV3+LSTM",
+      "Decoding": "Beam (k=3)",
+      "BLEU-1": 0.6026512576478587,
+      "BLEU-2": 0.4228642775972107,
+      "BLEU-3": 0.28591605829196204,
+      "BLEU-4": 0.19249222900443008,
+      "Distinct Words": 201
+    },
+    {
+      "Model": "MobileNetV3+LSTM",
+      "Decoding": "Beam (k=5)",
+      "BLEU-1": 0.6101934458086742,
+      "BLEU-2": 0.4272948093732668,
+      "BLEU-3": 0.2902547428399155,
+      "BLEU-4": 0.19439583969867327,
+      "Distinct Words": 202
+    }
+  ],
+  "good_examples": [
+    {
+      "img": "2629445284_83390e83af.jpg",
+      "pred": "a black and white dog jumps over a hurdle",
+      "ref": "a black and white dog jumps over a hurdle"
+    },
+    {
+      "img": "2295894587_2fd8faf550.jpg",
+      "pred": "a white dog is running through the snow",
+      "ref": "a small white dog in the snow"
+    },
+    {
+      "img": "3325974730_3ee192e4ff.jpg",
+      "pred": "a snowboarder jumps off a ramp",
+      "ref": "a snowboarder jumps high into the air off of a snowy ramp"
+    }
+  ],
+  "poor_examples": [
+    {
+      "img": "1453366750_6e8cf601bf.jpg",
+      "pred": "a young girl in a red shirt is standing in front of a crowd",
+      "ref": "two children are shown upside down"
+    },
+    {
+      "img": "2042009399_afad34e7c1.jpg",
+      "pred": "a boy in a red jersey is running on the ground",
+      "ref": "a group of boys play flag football while some bystanders watch"
+    },
+    {
+      "img": "3486154327_8be7c78569.jpg",
+      "pred": "a man in a black and white jacket is walking down a bridge",
+      "ref": "three children are sitting at the top of a flight of steps"
+    }
+  ]
+}
