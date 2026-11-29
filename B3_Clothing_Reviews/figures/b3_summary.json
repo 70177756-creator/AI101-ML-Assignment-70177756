@@ -1,0 +1,93 @@
+{
+  "n_raw": 23486,
+  "n_clean": 22641,
+  "train_size": 15848,
+  "val_size": 3396,
+  "test_size": 3397,
+  "rating_counts": {
+    "1": 821,
+    "2": 1549,
+    "3": 2823,
+    "4": 4908,
+    "5": 12540
+  },
+  "model_results": [
+    {
+      "Accuracy": 0.6476302619958787,
+      "Macro-F1": 0.435548739225181,
+      "Weighted-F1": 0.6262061674951855,
+      "Ordinal MAE": 0.4400942007653812,
+      "Model": "LogReg (None)",
+      "Selected": "C=2.0, cw=None"
+    },
+    {
+      "Accuracy": 0.6493965263467766,
+      "Macro-F1": 0.4370832113325022,
+      "Weighted-F1": 0.6263196644090672,
+      "Ordinal MAE": 0.4462761259935237,
+      "Model": "LinearSVC (None)",
+      "Selected": "C=0.5, cw=None"
+    },
+    {
+      "Accuracy": 0.6423314689431852,
+      "Macro-F1": 0.4055814922617761,
+      "Weighted-F1": 0.5991252127861539,
+      "Ordinal MAE": 0.4874889608478069,
+      "Model": "LightGBM (None)",
+      "Selected": "n=100, d=6, lr=0.1, cw=None"
+    },
+    {
+      "Accuracy": 0.6231969384751251,
+      "Macro-F1": 0.4786369566562538,
+      "Weighted-F1": 0.6352134731838269,
+      "Ordinal MAE": 0.4668825434206653,
+      "Model": "LogReg (balanced)",
+      "Selected": "C=1.0, cw=balanced"
+    },
+    {
+      "Accuracy": 0.6499852811304092,
+      "Macro-F1": 0.47742302178082785,
+      "Weighted-F1": 0.6429863710087252,
+      "Ordinal MAE": 0.4436267294671769,
+      "Model": "LinearSVC (balanced)",
+      "Selected": "C=0.1, cw=balanced"
+    },
+    {
+      "Accuracy": 0.5949367088607594,
+      "Macro-F1": 0.4493892788039748,
+      "Weighted-F1": 0.6042040497765019,
+      "Ordinal MAE": 0.5207536061230498,
+      "Model": "LightGBM (balanced)",
+      "Selected": "n=100, d=6, lr=0.1, cw=balanced"
+    }
+  ],
+  "best_model": "LogReg (balanced)",
+  "ablation": [
+    {
+      "Accuracy": 0.28054165440094203,
+      "Macro-F1": 0.20282748530936878,
+      "Weighted-F1": 0.32120201480216665,
+      "Ordinal MAE": 1.4724757138651752,
+      "Feature Set": "structured"
+    },
+    {
+      "Accuracy": 0.6282013541360023,
+      "Macro-F1": 0.4861135005028241,
+      "Weighted-F1": 0.6396918069710668,
+      "Ordinal MAE": 0.4604062408007065,
+      "Feature Set": "text"
+    },
+    {
+      "Accuracy": 0.6231969384751251,
+      "Macro-F1": 0.4786369566562538,
+      "Weighted-F1": 0.6352134731838269,
+      "Ordinal MAE": 0.4668825434206653,
+      "Feature Set": "combined"
+    }
+  ],
+  "three_class": {
+    "accuracy": 0.8104209596702974,
+    "macro_f1": 0.6449338447554321,
+    "weighted_f1": 0.8254113333265751
+  }
+}
